@@ -14,6 +14,7 @@ int cal_dc_oprnd(char* oprnd, int unit, unsigned char obj[]) { // 피연산자, 
     // int n = 0;                  // 지금까지 꺼낸 값의 개수 <- pass2에서는 필요없는 내용
     int v;                         // 정수 값 저장 변수
     int len = 0;                   // 길이
+    int dummy; // XVM 코드
 
     strcpy(buf, oprnd);            // 피연산자를 버퍼에 저장
     exp = strtok(buf, ",");        // 첫 번째 ,를 \0으로 자르고, ,를 제외한 첫 번째 값("1")의 시작 주소 저장
@@ -26,10 +27,13 @@ int cal_dc_oprnd(char* oprnd, int unit, unsigned char obj[]) { // 피연산자, 
      * 그 다음 ,위치를 찾고 있으면 exp에 , 다음 위치 저장 없으면 NULL 저장
      */
     do {
-        /*if (++n > MAX_DNUM) {
+        /*
+        pass2에서 필요없는 코드
+        if (++n > MAX_DNUM) {
             fprintf(stderr, "%s --> Operand '%s' is not valid ...\n", LBUF, oprnd);
             exit(11);
-        }*/
+        }
+        */
 
         /**
          * 비트열 저장 방식 (예: v = 'ABC' = 00000000 01000001 01000010 01000011 = 00 41 42 43)
@@ -45,7 +49,7 @@ int cal_dc_oprnd(char* oprnd, int unit, unsigned char obj[]) { // 피연산자, 
          * - 값이 여러 개면 do-while이 값마다 반복, op와 len은 이어서 사용
          *      DD 100,30 -> | 00 00 00 64 | 00 00 00 1E | (exp1 4바이트, exp2 4바이트 순서)
          */
-        v = cal_one_expr(exp);
+        v = cal_one_expr(exp, &dummy); // XVM 코드 - dummy
         switch(unit) {
             case 4:                   // DD 시작
                 *op = v >> 24;        // op 위치 (31 ~ 24)
