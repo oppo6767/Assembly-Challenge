@@ -6,6 +6,7 @@
 #include "rdline.h"
 #include "str2int.h"
 #include "cal_mnmo.h"
+#include "cal_expr.h" // xvm 코
 #include "len_mnmo.h"
 #include "len_drctv.h"
 #include "ftab.h"
@@ -39,6 +40,7 @@ void Pass_1(char* sfile) {
     Dctab* dp;    // 지시어 포인터 (DCTAB 항목)
     int len;      // 길이
     int comment;  // 줄 종류 (1 정상, 2 빈 줄, 3 주석, -1 파일 끝)
+    int e_type;   // xvm 코
 
     // [오류] 파일이 없으면 오류 출력 및 종료
     if (!(fp = fopen(sfile, "r"))) {
@@ -127,8 +129,9 @@ void Pass_1(char* sfile) {
         exit(7);
     }
 
-    if (OPerand) GOaddr = cal_nm_oprnd(OPerand);  // 피연산자가 있을 경우 피연산자 주소를 실행 시작 주소로 할당 (데이터가 코드 앞에 있을 때 사용)
-    PGsize = LOC - LDaddr;                        // 프로그램 크기 = 끝 주소(LOC) - 시작 주소
+    // if (OPerand) GOaddr = cal_nm_oprnd(OPerand);  - xvm 코드는 expr이 대신 처리함
+    if (OPerand) GOaddr = cal_one_expr(OPerand, &e_type); // 피연산자가 있을 경우 피연산자 주소를 실행 시작 주소로 할당 (데이터가 코드 앞에 있을 때 사용)
+    PGsize = LOC - LDaddr;                                // 프로그램 크기 = 끝 주소(LOC) - 시작 주소
 
     fclose(fp);
 }
