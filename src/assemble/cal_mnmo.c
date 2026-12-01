@@ -27,10 +27,11 @@ int cal_nm_dmpr(char* oprnd) {  // oprand 시작 주소 (*oprnd == oprnd[0] == �
 }
 
 // 피연산자 주소 비트 값 만들기 (ex - BUF / VAR3+4 / BUF[X])
-int cal_nm_oprnd(char* oprnd) { // oprand 시작 주소 (*oprnd == oprnd[0] == 첫 문자)                               
+int cal_nm_oprnd(char* oprnd, int* mode) { // oprand 시작 주소 (*oprnd == oprnd[0] == 첫 문자)                               
     char buf[128];              // 문자열 저장 변수
     char* xp;                   // x레지스터 포인터 ('['의 위치)
     int opr;                    // 피연산자 저장 변수(정수 값)
+    int e_type; // xvm 코드
 
     /**
      * 문자열 복사 -> 문자열에 [가 있으면 해당 문자 주소 xp에 저장 / 없으면 NULL 반환
@@ -48,9 +49,26 @@ int cal_nm_oprnd(char* oprnd) { // oprand 시작 주소 (*oprnd == oprnd[0] == �
     }
 
 
-    opr = cal_one_expr(buf);  // 반환된 수식 결과 값 저장
-    opr &= 0x007fffff;        // 결과 값을 해당 비트와 and 연산하여 값 저장(둘 다 1 -> 1로 저장)
+    opr = cal_one_expr(buf, &e_type);  // 반환된 수식 결과 값 저장 | XVM 코드 - e_type
+    
+    // XVM 코드
+    if (e_type & EXP_ABS) *mode |= OPR_ABS;
+
+    if (!(*mode & OPR_ABS)) {
+        opr = (opr - (LOC + 4)) & 0xfffff;
+        opr |= OP_CBIT;
+    } else if (*mode & OPR_EXT) {
+        opr &= 0xfffffff;
+        opr |= ((OP_BBIT | OP_CBIT) << 8);
+    } else {
+        opr &= 0xfffff;
+    }
+
+    // XVM 코드에서 안 쓰이는 코드
+    // opr &= 0x007fffff;        결과 값을 해당 비트와 and 연산하여 값 저장(둘 다 1 -> 1로 저장)
                               // 00000026 & 007fffff = 00000026 -> 피연산자 비트열만 남기기 위해서
+    
+    
     if (xp) opr |= OP_XBIT;   // x레지스터를 사용하면 x레지스터 비트 1로 표시 (하나라도 1 -> 1로 저장)
                               // 00000026 | 800000 = 00800026(x 레지스터 사용)
 
