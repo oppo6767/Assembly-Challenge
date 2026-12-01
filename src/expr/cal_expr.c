@@ -3,11 +3,13 @@
 #include "cal_term.h"
 
 // 수식 계산 - ex) "10h+10"
-int cal_one_expr(char* expr) { // expr = 수식 포인터 시작주소임(*expr == expr[0] = 첫 문자)
+int cal_one_expr(char* expr, int* e_type) { // expr = 수식 포인터 시작주소임(*expr == expr[0] = 첫 문자) | XVM 코드 - e_type
     int expv;                  // 결과 값
     int v1;                    // 값1
     int v2;                    // 값2
     int sign;                  // 1항 부호
+    int t_type1; // XVM 코드
+    int t_type2; // XVM 코드
     char* pp = NULL;           // 플러스 포인터
     char* mp = NULL;           // 마이너스 포인터
     char* v2p = NULL;          // 2항
@@ -32,6 +34,17 @@ int cal_one_expr(char* expr) { // expr = 수식 포인터 시작주소임(*expr 
     if (pp) expv = v1 + v2;       // pp가 참이면 값1 + 값2
     else if (mp) expv = v1 - v2;  // mp가 참이면 값1 - 값2 
     else expv = v1;               // 둘다 아니면 값1
+
+    *e_type = EXP_REL; // XVM 코드
+
+    // XVM 코드
+    if (v2p) {
+        if ((t_type1 == TERM_CONST && t_type2 == TERM_CONST) || (t_type1 != TERM_CONST && t_type2 != TERM_CONST))
+            *e_type = EXP_ABS;
+    } else {
+        if (t_type1 == TERM_CONST)
+            *e_type = EXP_ABS;
+    }
 
     return expv; // 결과 값 반환
 }
