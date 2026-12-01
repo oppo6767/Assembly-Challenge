@@ -13,7 +13,13 @@ typedef struct optab {
 	char mnemonic[MAX_OLEN];  // 연산자 이름
 	unsigned char opcode;     // 연산코드
 	unsigned char n_operand;  // 피연산자 필요 여부
+	unsigned char n_register; // xvm 코드
+	unsigned char in_mode;    // xvm 코드
 } Optab;
+
+#define IM 0x2        // xvm 코드
+#define NM 0x1        // xvm 코드
+#define XM (IM | NM)  // xvm 코드
 
 extern Optab OPTAB[];
 extern Optab* see_OPTAB(char* opc);
